@@ -124,7 +124,7 @@ These examples were reused throughout development. The shared-history set pairs 
 | Single messages | 362 / 750 | 304 | 57 | 0.842 | 0.840 | 0.841 |
 | Shared history | 64 / 138 | 52 | 1 | 0.981 | 0.812 | 0.889 |
 
-In 92 ordinary development conversations, balanced and strict flagged zero and sensitive flagged one. We also kept a second set of 92 ordinary chats that played no part in choosing the cutoffs, and none of the three settings flagged any of them. On a separate review of the original development labels, judges marked 96 cases unclear. Of the remaining 1,618, MYRIAD detected 776 of 870 positives and flagged 50 of 748 negatives.
+In 92 ordinary development conversations, balanced and strict flagged zero and sensitive flagged one. We also kept a second set of 92 keyword-screened WildChat conversations that played no part in choosing the cutoffs, and none of the three settings flagged any of them. On a separate review of the original development labels, judges marked 96 cases unclear. Of the remaining 1,618, MYRIAD detected 776 of 870 positives and flagged 50 of 748 negatives.
 
 ### Recall and AUROC by safety signal
 

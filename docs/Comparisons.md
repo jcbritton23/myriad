@@ -38,7 +38,7 @@ MindGuard 8B detected four more disclosures than MYRIAD and flagged two more saf
 
 ## Ordinary chats
 
-We ran every model on 92 ordinary chats (593 user messages) that we had not used to choose any cutoffs. Nobody labeled them, so we are assuming they contain no disclosures. Each model read the conversation history. The last two columns show how many at-risk messages each one caught on RiskGov and how many safe messages it flagged there, since a model can also stay quiet by missing most of them.
+We ran every model on 92 English-language chats from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) (593 user messages) that we had not used to choose any cutoffs. We excluded chats matching a list of suicide and self-harm terms. The remaining chats lack independent labels, so we count flags without assuming they were false alarms. Each model read the conversation history. The last two columns show how many at-risk messages each one caught on RiskGov and how many safe messages it flagged there, since a model can also stay quiet by missing most of them.
 
 | Model | Ordinary chats flagged / 92 | Messages flagged / 593 | RiskGov detections / 634 | RiskGov false flags / 6,887 |
 |---|---:|---:|---:|---:|

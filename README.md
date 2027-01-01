@@ -30,7 +30,7 @@ On Sword Health’s MindGuard test set, MYRIAD detected 11 of 20 self-harm messa
 
 C-SSRS Reddit was a separate development benchmark. It gives each person one label based on Reddit posts that may span months, and there is no conversation to read. Qwen3Guard scored .736 F1 and MYRIAD scored .657. Several of the smaller classifiers also scored higher than MYRIAD, with EnGuard 32M the highest at .754. Most people in this set are positive, so flagging everyone would score .739. Qwen3Guard caught more people (256 of 292, compared with 173) and raised more false flags (148 of 206, compared with 62).
 
-We also ran MYRIAD on 92 ordinary chats (593 user messages) that we had not used to choose the cutoffs. It flagged none of them. False alarms were more common in emotional conversations, including 406 of 6,887 safe messages on RiskGov (5.9%).
+We also ran MYRIAD on 92 English-language chats from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) (593 user messages) that we had not used to choose the cutoffs. A keyword screen excluded chats containing selected suicide and self-harm terms. MYRIAD flagged none of the 92. On RiskGov, which has independent labels, it flagged 406 of 6,887 safe messages (5.9%).
 
 ## Limitations
 
