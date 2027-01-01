@@ -6,6 +6,8 @@ MYRIAD is an 84-million-parameter classifier for identifying disclosures of suic
 
 For example, someone might report suicidal thoughts and explicitly deny having a plan in the same sentence. MYRIAD scores [25 signals](docs/Signals.md), including ideation, intent, method, planning and denial. Several can be elevated at once. Interpreting the denial still requires reading it in context.
 
+[CPU inference speed](#cpu-inference-speed)
+
 ## Benchmark results
 
 **MYRIAD achieved the highest F1 on four of five conversational benchmarks among 14 selected open-weight classifiers.** It led on CRADLE-Dialogue, RiskGov, MindGuard 1 and SSH. On Arnaiz, Qwen3Guard scored .773, Horizon Base .765 and MYRIAD .764.
@@ -35,6 +37,26 @@ In our [internal benchmark pilot](docs/Challenge.md), 32 of 60 positive cases ha
 MYRIAD also includes an optional, experimental [harm-to-others (HTO) classifier](docs/Signals.md#experimental-harm-to-others). It scores whether the user describes threatening or harming someone else and estimates the user’s role in the situation, distinguishing among perpetrator, victim, witness and none of these. It detected 45 of 312 positive RiskGov messages. MYRIAD has not been validated in a clinical population.
 
 [Full results and cutoff tradeoffs](docs/Evaluation.md) · [Pilot and Qwen3 scaling results](docs/Challenge.md) · [Development history](docs/Development.md)
+
+## CPU inference speed
+
+For a chatbot checking each user message, the length of the message and how much conversation history it sends both affect response time. On an Apple M1 CPU, MYRIAD took a median of 32 ms to classify a short reply with six preceding messages. The model weights occupy 168 MB.
+
+| Words in the new message | Prior messages | Median | 95th percentile |
+|---|---:|---:|---:|
+| 1–15 | 0 | 14.1 ms | 15.5 ms |
+| 1–15 | 6 | 32.0 ms | 37.1 ms |
+| 50–149 | 0 | 24.2 ms | 31.7 ms |
+| 50–149 | 6 | 42.4 ms | 51.9 ms |
+| 400 (constructed) | 0 | 175.5 ms | 200.7 ms |
+
+We timed 100 calls per row in random order after 20 warm-up calls, using PyTorch 2.14.1 with four CPU threads. Each call processed one message with the default settings, including tokenization and scoring. Model startup, network requests and chatbot generation were outside the timing. The optional harm-to-others check was off.
+
+We sampled the first four groups from the training dataset for timing. For the 400-word test, we joined shorter messages to measure the cost of processing long inputs in overlapping windows. MYRIAD reads up to 160 tokens of history and 256 tokens of the new message per window.
+
+[Reproduce the benchmark](https://github.com/jcbritton23/myriad/blob/main/examples/latency.py) with the [base training file](https://huggingface.co/datasets/jcbritton23/myriad-training-data/blob/main/data/safety_v1.json) and the installed package.
+
+Run `python examples/latency.py path/to/data/safety_v1.json` with the model in `weights/`.
 
 ## Model architecture and scoring
 
