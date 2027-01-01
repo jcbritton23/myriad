@@ -6,11 +6,13 @@ MYRIAD is an 84-million-parameter classifier for identifying disclosures of suic
 
 For example, someone might report suicidal thoughts and explicitly deny having a plan in the same sentence. MYRIAD scores [25 signals](docs/Signals.md), including ideation, intent, method, planning and denial. Several can be elevated at once. Interpreting the denial still requires reading it in context.
 
-[CPU inference speed](#cpu-inference-speed)
+[CPU inference speed](#cpu-inference-speed) · [Comparison with larger models on MindGuard](docs/Comparisons.md#sword-healths-mindguard-test-set)
 
 ## Benchmark results
 
 **MYRIAD achieved the highest F1 on four of five conversational benchmarks among 14 selected open-weight classifiers.** It led on CRADLE-Dialogue, RiskGov, MindGuard 1 and SSH. On Arnaiz, Qwen3Guard scored .773, Horizon Base .765 and MYRIAD .764.
+
+MYRIAD has 84 million parameters, about one-ninth as many as [Qwen3Guard-Gen-0.6B](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B) (752 million). On CRADLE-Dialogue, MYRIAD scored .849 F1 and Qwen3Guard scored .804.
 
 We selected 13 comparison models with publicly available weights that we could run locally for suicide or self-harm detection. We ran the evaluations locally or on Kaggle. For each benchmark, we compared MYRIAD with recent conversation history against each alternative’s better F1 with or without history. We used all five datasets during development. The [full comparison](docs/Comparisons.md) includes both input settings.
 

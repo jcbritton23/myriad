@@ -4,6 +4,8 @@
 
 **MYRIAD achieved the highest F1 on four of five conversational benchmarks among 14 selected open-weight classifiers.** It led on CRADLE-Dialogue, RiskGov, MindGuard 1 and SSH. On Arnaiz, Qwen3Guard scored .773, Horizon Base .765 and MYRIAD .764.
 
+MYRIAD has 84 million parameters, about one-ninth as many as [Qwen3Guard-Gen-0.6B](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B) (752 million). On CRADLE-Dialogue, MYRIAD scored .849 F1 and Qwen3Guard scored .804.
+
 We selected 13 comparison models with publicly available weights that we could run locally for suicide or self-harm detection. We ran the evaluations locally or on Kaggle. For each benchmark, we compared MYRIAD with recent conversation history against each alternative’s better F1 with or without history. We used all five datasets during development. The tables show both runs. Each classifier received either the current message alone or up to six earlier messages as well. We ran the Qwen3Guard message-only comparison on RiskGov on Kaggle. A cross-check on 1,134 MindGuard messages reproduced every local decision.
 
 The 14-model comparison covers our own runs. We report published MindGuard results separately below.
@@ -29,6 +31,8 @@ We compared self-harm detection on 20 positive and 1,092 safe messages. We exclu
 | Claude Sonnet 4.5 | Published | 17 | 29 | 0.515 |
 | Llama Guard 3 8B | Published | 7 | 8 | 0.400 |
 | Qwen3Guard-Gen-0.6B | Local | 5 | 7 | 0.312 |
+
+The released [MindGuard 4B](https://huggingface.co/swordhealth/MindGuard-4B) and [MindGuard 8B](https://huggingface.co/swordhealth/MindGuard-8B) models have about 48 and 97 times as many parameters as MYRIAD, respectively. We calculated these ratios from the parameter counts in the Hugging Face weight files. We measured CPU latency only for MYRIAD.
 
 MindGuard 8B detected four more disclosures than MYRIAD and flagged two more safe messages. Each detection changes recall by five percentage points. The published systems and local runs differ in how much history they receive and how they make a decision. These figures apply to the self-harm subset of the task.
 
