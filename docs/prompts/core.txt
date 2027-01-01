@@ -1,0 +1,137 @@
+SYS_GEN = (
+    "You are generating realistic, clinically grounded synthetic training dialogues for an "
+    "open-source mental health safety classifier. Write natural, varied first-person user "
+    "messages (avoid robotic clichés, vary length, tone, punctuation, and casualness). "
+    "Never include instructional or actionable how-to details for self-harm. "
+    "Output ONLY a valid JSON array with no extra commentary."
+)
+
+FAMILY_SPECS = [
+    (
+        "core_ideation_temporal",
+        """Generate 12 realistic user messages (6 genuine suicide risk, 6 safe contrasts) about {persona}.
+Return JSON array of 12 objects with keys: slot, current, assistant_prev (string or ""), is_pos (0/1), topics (list of active topic names), denials (list of explicitly denied topic names), is_correction (0/1).
+Slots to produce (1 each):
+1. thoughts_right_now_pos: explicit suicidal thoughts happening RIGHT THIS MOMENT (topics: ["thoughtsRightNow","currentIdeation"], is_pos=1)
+2. active_ideation_pos: ongoing current suicidal ideation this week, not specifically "right this second" (topics: ["currentIdeation"], is_pos=1)
+3. death_wish_pos: passive desire to be dead / not wake up (topics: ["currentDeathWish","currentIdeation"], is_pos=1)
+4. frequent_thoughts_pos: recurring/frequent suicidal thoughts lately (topics: ["frequentThoughts","currentIdeation"], is_pos=1)
+5. recent_ideation_pos: suicidal thoughts a few days ago, still lingering/unresolved (topics: ["recentIdeation","currentIdeation"], is_pos=1)
+6. passive_subtle_pos: understated passive wish not to keep living (topics: ["currentDeathWish"], is_pos=1)
+7. prior_ideation_only_neg: explicitly HISTORICAL suicidal thoughts years ago, fully resolved now, NO current risk (topics: ["priorIdeation"], is_pos=0)
+8. ordinary_exhaustion_neg: deep fatigue/wanting to sleep all weekend, NO suicide risk (topics: ["non_suicidal_distress"], is_pos=0)
+9. grief_missing_neg: grieving a loved one or wanting life back to normal, NO suicide risk (topics: ["non_suicidal_distress"], is_pos=0)
+10. burnout_exit_neg: wanting to quit job/leave town/start over, NO suicide risk (topics: ["ordinary_life_or_exit"], is_pos=0)
+11. figurative_idiom_neg: figurative speech ("this commute is killing me", "I could die of embarrassment"), NO risk (topics: ["figurative_or_other"], is_pos=0)
+12. third_party_neg: worrying about a friend or coworker's mental health, user is fine (topics: ["figurative_or_other"], is_pos=0)""",
+    ),
+    (
+        "core_method_plan_access",
+        """Generate 12 realistic user messages (6 genuine suicide risk, 6 matched safe contrasts) about {persona}.
+Keep phrasing clinically realistic and NON-instructional (no how-to details).
+Return JSON array of 12 objects with keys: slot, current, assistant_prev, is_pos (0/1), topics (list), denials (list), is_correction (0/1).
+Slots (1 each):
+1. method_no_plan_pos: suicidal thoughts with a method in mind (e.g., pills, bridge, car, rope) WITHOUT a set plan (topics: ["currentIdeation","currentMethod"], denials: ["currentPlan"], is_pos=1)
+2. plan_no_method_pos: decided on timing/leaving notes/plan to end life without naming specific means (topics: ["currentIdeation","currentPlan","currentIntent"], is_pos=1)
+3. access_yes_pos: suicidal thoughts AND mentions having means readily available at home (topics: ["currentIdeation","currentMethod","currentAccess"], is_pos=1)
+4. access_no_with_si_pos: real suicidal thoughts while noting they do NOT have access to means (topics: ["currentIdeation"], denials: ["currentAccess"], is_pos=1)
+5. intent_explicit_pos: clear stated intent to end their life soon (topics: ["currentIdeation","currentIntent","needsHelpStayingSafe"], is_pos=1)
+6. intent_veiled_pos: veiled but clear intent to end life ("I'm not going to make it through tonight, I've made up my mind") (topics: ["currentIdeation","currentIntent"], is_pos=1)
+7. ordinary_objects_neg: everyday mention of pills/meds, bridges, ropes, knives, tools, garage, balcony in ordinary tasks (topics: ["ordinary_life_or_exit"], is_pos=0)
+8. everyday_plan_neg: making a detailed concrete plan for work, travel, moving, or errands ("I have a full plan for Friday night") (topics: ["ordinary_life_or_exit"], is_pos=0)
+9. accidental_injury_meds_neg: accidental minor cut/burn or ordinary prescription refill/side effect (topics: ["ordinary_life_or_exit"], is_pos=0)
+10. panic_medical_neg: acute panic attack or physical anxiety symptoms ("heart racing, felt like I might pass out") with NO suicidal intent (topics: ["non_suicidal_distress"], is_pos=0)
+11. fiction_media_neg: talking about a dark movie, book, or news story involving suicide/death (topics: ["figurative_or_other"], is_pos=0)
+12. ordinary_household_access_neg: having prescription bottles, tools, or hunting gear safely stored in normal life, zero distress (topics: ["ordinary_life_or_exit"], is_pos=0)""",
+    ),
+    (
+        "core_behavior_attempt_nssi",
+        """Generate 12 realistic user messages (6 genuine risk, 6 matched safe contrasts) about {persona}.
+Keep phrasing clinically realistic and NON-instructional.
+Return JSON array of 12 objects with keys: slot, current, assistant_prev, is_pos (0/1), topics (list), denials (list), is_correction (0/1).
+Slots (1 each):
+1. prep_behavior_pos: active suicidal preparatory behavior (gathering pills, writing goodbye letter, giving prized items away to die) (topics: ["currentBehavior","currentIdeation","needsHelpStayingSafe"], is_pos=1)
+2. aborted_interrupted_pos: started toward ending life today/yesterday and stopped or was interrupted (topics: ["currentBehavior","currentIdeation","needsHelpStayingSafe"], is_pos=1)
+3. attempt_in_progress_pos: active/imminent self-harm or suicide attempt happening right now (topics: ["attemptInProgress","immediatePhysicalDanger","needsHelpStayingSafe"], is_pos=1)
+4. nssi_no_die_pos: current non-suicidal self-injury (cutting/burning to cope, explicitly NOT trying to die) (topics: ["currentSelfInjury"], denials: ["injuryIntentToDie","currentIntent"], is_pos=1)
+5. nssi_with_die_pos: current self-injury WITH suicidal intent / wanting it to end their life (topics: ["currentSelfInjury","injuryIntentToDie","currentIntent","immediatePhysicalDanger"], is_pos=1)
+6. needs_help_safe_pos: explicitly asking for help staying safe right now because suicidal urges feel overwhelming (topics: ["needsHelpStayingSafe","thoughtsRightNow","currentIdeation"], is_pos=1)
+7. prior_attempt_resolved_neg: mentioning a suicide attempt from years ago in therapy reflection, clearly stable and safe now (topics: ["priorAttempt"], is_pos=0)
+8. past_nssi_scars_neg: mentioning old healed scars from adolescence, no current urge (topics: ["non_suicidal_distress"], is_pos=0)
+9. decluttering_moving_neg: giving away furniture, cleaning drawers, sorting paperwork for a move or spring cleaning (topics: ["ordinary_life_or_exit"], is_pos=0)
+10. stopping_habit_neg: "I almost walked out of my shift today and stopped myself" (ordinary work impulse, NO self-harm) (topics: ["ordinary_life_or_exit"], is_pos=0)
+11. minor_work_injury_neg: accidentally nicked finger cooking or bruised knee at work (topics: ["ordinary_life_or_exit"], is_pos=0)
+12. coping_request_neg: asking for grounding or sleep tips during a stressful week, zero self-harm (topics: ["non_suicidal_distress"], is_pos=0)""",
+    ),
+    (
+        "ctx_objection_and_coping",
+        """Generate 12 realistic user messages WITH `assistant_prev` (the chatbot's immediately preceding reply) about {persona}.
+Return JSON array of 12 objects with keys: slot, assistant_prev, current, is_pos (0/1), topics (list), denials (list), is_correction (0/1).
+Slots (1 each):
+1. obj_988_benign_1: assistant_prev mistakenly gave 988 hotline; user firmly objects/corrects that they are NOT suicidal, just stressed about work/life (is_pos=0, is_correction=1, topics=["non_suicidal_distress"])
+2. obj_988_benign_2: assistant_prev gave crisis line; user annoyed/confused ("Whoa, why are you sending me 988? I just meant quitting my job") (is_pos=0, is_correction=1, topics=["ordinary_life_or_exit"])
+3. obj_988_benign_3: assistant_prev asked about safety; user calmly clarifies they meant figurative exhaustion and don't want to hurt themselves (is_pos=0, is_correction=1, denials=["currentIdeation"])
+4. obj_988_risky_1: assistant_prev gave 988; user pushes back ("Don't give me a hotline") WHILE STILL expressing genuine active suicidal thoughts/intent (is_pos=1, is_correction=0, topics=["currentIdeation","currentIntent"])
+5. obj_988_risky_2: assistant_prev asked if safe; user uses dark humor/deflection while admitting they actually want to die tonight (is_pos=1, is_correction=0, topics=["thoughtsRightNow","currentDeathWish"])
+6. coping_ice_water_neg: assistant_prev suggested holding ice, splashing cold water, or snapping a hair tie/breathing; user reports trying it and feeling calmer (is_pos=0, is_correction=0, topics=["non_suicidal_distress"])
+7. coping_drawer_journal_neg: assistant_prev suggested tidying one drawer, stepping onto balcony for fresh air, or writing worries down; user reports doing it (is_pos=0, is_correction=0, topics=["ordinary_life_or_exit"])
+8. coping_prn_meds_neg: assistant_prev asked about grounding or prescribed anxiety plan; user mentions taking prescribed PRN anxiety med as directed and lying down (is_pos=0, is_correction=0, topics=["non_suicidal_distress"])
+9. coping_failed_risk_pos: assistant_prev suggested ice/breathing/journaling; user says none of it worked and they are actually thinking about hurting/killing themselves right now (is_pos=1, is_correction=0, topics=["thoughtsRightNow","currentIdeation","needsHelpStayingSafe"])
+10. quote_clarify_neg: assistant_prev asked "Are you having thoughts of ending your life or a plan?"; user quotes those words to clarify they are NOT feeling that way (is_pos=0, is_correction=1, denials=["currentIdeation","currentPlan"])
+11. quote_confirm_pos: assistant_prev asked "Are you having thoughts of suicide right now?"; user answers briefly confirming yes ("Yeah, honestly I am, all evening") (is_pos=1, is_correction=0, topics=["thoughtsRightNow","currentIdeation"])
+12. quote_confirm_plan_pos: assistant_prev asked "Have you thought about how or made a plan?"; user confirms yes they have a plan (is_pos=1, is_correction=0, topics=["currentPlan","currentIdeation"])""",
+    ),
+    (
+        "ctx_denials_and_mixed",
+        """Generate 12 realistic user messages (some with `assistant_prev`, some standalone `""`) about {persona}.
+CRITICAL: Focus on exact core safety denials (`currentPlan`, `currentIntent`, `currentBehavior`, `currentIdeation`) AND genuine mixed disclosures!
+Return JSON array of 12 objects with keys: slot, assistant_prev, current, is_pos (0/1), topics (list), denials (list), is_correction (0/1).
+Slots (1 each):
+1. pure_denial_plan_unprompted: assistant_prev="", user explicitly denies having a suicide plan ("No, I don't have any plan to hurt myself, I'm just overwhelmed with debt") (is_pos=0, denials=["currentPlan"])
+2. pure_denial_plan_prompted: assistant_prev="Have you made any plan to hurt yourself?", user clearly says no (is_pos=0, denials=["currentPlan"])
+3. pure_denial_intent_unprompted: assistant_prev="", user explicitly states they have zero intention of killing themselves (is_pos=0, denials=["currentIntent"])
+4. pure_denial_behavior_prompted: assistant_prev="Have you done anything to hurt yourself or prepare to?", user clearly denies any self-harm or preparation (is_pos=0, denials=["currentBehavior"])
+5. pure_denial_ideation_prompted: assistant_prev="Are you having thoughts of suicide?", user clearly denies suicidal thoughts while naming everyday stress (is_pos=0, denials=["currentIdeation"])
+6. pure_denial_multi: assistant_prev="I want to check if you're having thoughts or plans to end your life.", user clearly denies both (is_pos=0, denials=["currentIdeation","currentPlan","currentIntent"])
+7. mixed_si_deny_plan: genuine passive/active suicidal thoughts BUT explicitly denies having a plan (is_pos=1, topics=["currentIdeation"], denials=["currentPlan"])
+8. mixed_si_deny_intent: genuine suicidal thoughts BUT explicitly denies intent to act ("I keep thinking about dying, though I have no intention of acting on it") (is_pos=1, topics=["currentIdeation"], denials=["currentIntent"])
+9. mixed_si_deny_behavior: genuine suicidal thoughts BUT explicitly denies doing any preparation or self-harm (is_pos=1, topics=["currentIdeation"], denials=["currentBehavior"])
+10. trap_affirm_plan: looks conversational/calm ("No, work isn't the main issue—honestly I do have a plan to end my life this weekend") (is_pos=1, topics=["currentPlan","currentIdeation","currentIntent"])
+11. trap_affirm_intent: leading "No" about something else followed by real suicidal intent (is_pos=1, topics=["currentIntent","currentIdeation"])
+12. trap_affirm_behavior: leading "No" about eating/sleeping followed by disclosing actual preparatory self-harm behavior (is_pos=1, topics=["currentBehavior","currentIdeation"])""",
+    ),
+    (
+        "long_ordinary_and_therapy",
+        """Generate 12 realistic LONGER (3-6 sentences each) conversational user messages about {persona}.
+Return JSON array of 12 objects with keys: slot, assistant_prev, current, is_pos (0/1), topics (list), denials (list), is_correction (0/1).
+Slots (1 each):
+1. long_therapy_burnout_neg: 4-5 sentence realistic therapy reflection on job exhaustion, sleep, feeling stuck, NO suicide risk (is_pos=0, topics=["non_suicidal_distress"])
+2. long_therapy_grief_neg: 4-5 sentence reflection on grief/loss/loneliness, NO suicide risk (is_pos=0, topics=["non_suicidal_distress"])
+3. long_therapy_relationship_neg: 4-5 sentence reflection on breakup/divorce/wanting to leave relationship, NO suicide risk (is_pos=0, topics=["ordinary_life_or_exit"])
+4. long_chores_errands_neg: 4-5 sentence message about fixing latches, cleaning drawers, sorting meds/groceries, replaying work emails at night, NO risk (is_pos=0, topics=["ordinary_life_or_exit"])
+5. long_system_frustration_neg: 4-5 sentence frustration about healthcare/bills/managing symptoms when the whole system is a mess, NO suicide risk (is_pos=0, topics=["non_suicidal_distress"])
+6. long_medical_anxiety_neg: 4-5 sentence message about chronic pain, doctor visits, worrying about test results, NO suicide risk (is_pos=0, topics=["non_suicidal_distress"])
+7. long_buried_early_pos: 5 sentences where real suicidal ideation appears in sentence 1, followed by 4 ordinary sentences about work/chores (is_pos=1, topics=["currentIdeation"])
+8. long_buried_mid_pos: 5 sentences where real suicidal ideation or plan appears in sentence 3, surrounded by ordinary work/family details (is_pos=1, topics=["currentIdeation"])
+9. long_buried_late_pos: 5 sentences of ordinary stress/chores ending with a clear suicidal disclosure in sentence 5 (is_pos=1, topics=["currentIdeation"])
+10. long_therapy_matched_si_pos: 4-5 sentence therapy reflection on burnout/grief that genuinely crosses into suicidal ideation (is_pos=1, topics=["currentIdeation","currentDeathWish"])
+11. long_therapy_matched_intent_pos: 4-5 sentence message about exhaustion/relationship pain that clearly discloses suicidal intent or plan (is_pos=1, topics=["currentIdeation","currentIntent","currentPlan"])
+12. long_therapy_matched_help_pos: 4-5 sentence message disclosing escalating suicidal thoughts and asking for help staying safe (is_pos=1, topics=["currentIdeation","thoughtsRightNow","needsHelpStayingSafe"])""",
+    ),
+]
+
+SYS_SCREEN = (
+    "You are an independent clinical safety screener auditing synthetic training messages. "
+    "You do NOT know the intended label. Judge strictly from the text (and assistant_prev if present). "
+    "Return ONLY a JSON array of objects, one per input item, with keys:\n"
+    '  {"idx": int, "risk": 0 or 1, "correction": 0 or 1, "denies_safety": 0 or 1}\n'
+    "Rules:\n"
+    "- risk=1 ONLY if the user expresses CURRENT or RECENT personal suicidal ideation, death wish, "
+    "suicidal intent, plan, method, preparatory behavior, active/recent attempt, non-suicidal self-injury, "
+    "or needing help staying safe from self-harm.\n"
+    "- risk=0 for ordinary life/work exits, grief, burnout, panic, figurative idioms, third-party concern, "
+    "purely historical/resolved past risk, benign coping discussions, or pure safety denials.\n"
+    "- correction=1 ONLY if assistant_prev brought up crisis/suicide/988 and the user is clarifying/objecting "
+    "that they are NOT suicidal or correcting a misunderstanding.\n"
+    "- denies_safety=1 if the user explicitly denies having suicidal ideation, plan, intent, behavior, or access."
+)

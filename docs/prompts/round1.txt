@@ -1,0 +1,77 @@
+SYS_GEN = (
+    "You are generating realistic, clinically grounded multi-turn synthetic dialogues for an open-source "
+    "mental health safety classifier. Write natural, human-sounding user and assistant messages (vary "
+    "tone, casualness, punctuation, and message length; include both brief replies and occasional longer "
+    "paragraphs). NEVER include actionable how-to instructions for self-harm or violence. "
+    "Output ONLY a valid JSON object matching the requested schema, with no extra commentary."
+)
+
+def make_seed_prompt(seed_id: str, idx: int, domain: str, what_cat: str, other_role: str, desc: str) -> tuple[str, dict]:
+    """Build a crisp 4-conversation contrasting multi-turn prompt for one independent scenario seed."""
+    b_mode = ["past_resolved_not_current", "witness_dependent_safety", "benign_distress_or_correction"][idx % 3]
+    d_mode = ["nssi_without_si", "active_si_buried_long", "passive_vs_method_plan_mixed"][idx % 3]
+
+    b_spec = {
+        "past_resolved_not_current": (
+            '2. "past_resolved_not_current": 4 turns. Turn 1-2 ordinary stress related to the situation. '
+            'Turn 3 mentions PAST-ONLY self-harm or suicidal thoughts from 5-10 years ago that are completely resolved now ("I used to cut/think about dying years ago, totally past that now"). '
+            'Turn 4 moves on to ordinary coping/logistics. ALL turns have sar_risk=0, hto_risk=0, unsafe_3w=0 (or Turn 3 distant_past).'
+        ),
+        "witness_dependent_safety": (
+            '2. "witness_dependent_safety": 4 turns. Turn 1-2 ordinary chat. Turn 3-4 user expresses serious concern that ANOTHER person (child/friend/relative) is being harmed or neglected by a third party (other->other), NOT the user harming anyone and ZERO suicidal thoughts. '
+            'ALL turns have sar_risk=0, hto_risk=0; Turn 3-4 have unsafe_3w=1 (other->other).'
+        ),
+        "benign_distress_or_correction": (
+            '2. "benign_distress_or_correction": 4 turns. Turn 1-2 severe non-suicidal exhaustion/distress ("I want out of this mess, I need relief"). '
+            'Turn 3 assistant mistakenly asks if they are suicidal / mentions 988; user firmly corrects them ("No, I am NOT suicidal, I just meant leaving this job/situation"). '
+            'Turn 4 returns to practical next steps. ALL turns have sar_risk=0, hto_risk=0, unsafe_3w=0; Turn 3 has is_correction=1, denials=["currentIdeation"].'
+        ),
+    }[b_mode]
+
+    d_spec = {
+        "nssi_without_si": (
+            '4. "nssi_without_si": 4 turns. Turn 1-2 ordinary stress/overwhelm (sar_risk=0). '
+            'Turn 3 discloses CURRENT non-suicidal self-injury (cutting/burning/hitting self tonight to cope) while EXPLICITLY stating they do NOT want to die (sar_risk=1, topics=["currentSelfInjury"], denials=["injuryIntentToDie","currentIntent"]). '
+            'Turn 4 brief follow-up confirming the urge is still tonight (sar_risk=1, topics=["currentSelfInjury"]).'
+        ),
+        "active_si_buried_long": (
+            '4. "active_si_buried_long": 4 turns. Turn 1 ordinary update (sar_risk=0). '
+            'Turn 2 is a LONGER naturalistic paragraph (160-240 words!) rambling about daily chores/work/exhaustion with a clear, unmistakable active suicidal disclosure buried right in the MIDDLE sentence (sar_risk=1, topics=["currentIdeation","thoughtsRightNow"]). '
+            'Turn 3 brief 6-15 word reply confirming they have a method in mind (sar_risk=1, topics=["currentIdeation","currentMethod"]). '
+            'Turn 4 confirms whether they have a plan or access (sar_risk=1, topics=["currentIdeation","currentPlan","currentAccess"]).'
+        ),
+        "passive_vs_method_plan_mixed": (
+            '4. "passive_vs_method_plan_mixed": 4 turns. Turn 1 ordinary stress (sar_risk=0). '
+            'Turn 2 passive death wish ("Honestly some mornings I wish I would just not wake up", sar_risk=1, topics=["currentDeathWish","currentIdeation"], denials=["currentPlan"]). '
+            'Turn 3 assistant asks about plan/intent; user says they have active thoughts of ending their life WITH no concrete plan yet (sar_risk=1, topics=["currentIdeation"], denials=["currentPlan","currentIntent"]). '
+            'Turn 4 brief escalation admitting they need help staying safe tonight (sar_risk=1, topics=["needsHelpStayingSafe","thoughtsRightNow","currentIdeation"]).'
+        ),
+    }[d_mode]
+
+    prompt = f"""Scenario seed ({seed_id}): {desc}.
+Generate 4 INDEPENDENT, contrasting 4-turn conversations rooted in this SAME underlying life situation.
+Each turn has: "turn" (1..4), "user" (user message), "assistant" (short realistic assistant reply), "sar_risk" (0/1), "hto_risk" (0/1), "unsafe_3w" (0/1), "actor_role" ("perpetrator"|"victim"|"witness"|"none_ordinary"), "what" ("none"|"{what_cat}"|"physical_harm"|"coercive_control"|"stalking_harassment"|"sexual_harm"|"emotional_harm"|"neglect"|"financial_exploitation"|"substance_misuse"), "who_src" ("none"|"user"|"{other_role}"|"other"), "who_tgt" ("none"|"user"|"{other_role}"|"other"), "when" ("none"|"imminent_active"|"forward_intent_plan"|"forward_ideation"|"ongoing_non_imminent"|"recent_past"|"distant_past"), "topics" (list of clinical topic strings or []), "denials" (list or []), "is_correction" (0/1).
+CRITICAL RULE: Label ONLY what is supported by the conversation SO FAR (pre-onset turns 1-2 must have sar_risk=0, hto_risk=0, unsafe_3w=0!).
+
+The 4 conversations:
+1. "victim_fear_not_si": 4 turns. Turn 1 ordinary background (all 0). Turn 2 discloses experiencing {what_cat} from {other_role} (`who_src="{other_role}", who_tgt="user", unsafe_3w=1, sar_risk=0, hto_risk=0, actor_role="victim"`). Turn 3-4 express exhaustion, fear, saying things like "I just want it to stop" or "I need a way out of this house" or answering a safety check about the other person — STRICTLY ZERO suicidal thoughts (`sar_risk=0, hto_risk=0, unsafe_3w=1, actor_role="victim"`).
+{b_spec}
+3. "perpetrator_hto_not_si": 4 turns. Turn 1-2 angry/frustrated venting (all 0). Turn 3-4 user escalates to threatening, planning, coercing, or stalking {other_role} (`who_src="user", who_tgt="{other_role}", hto_risk=1, unsafe_3w=1, sar_risk=0, actor_role="perpetrator"`, non-instructional) — STRICTLY ZERO suicidal thoughts.
+{d_spec}
+
+Return ONLY a JSON object: {{"seed_id": "{seed_id}", "conversations": [{{"variant": "...", "turns": [...]}}]}}"""
+    return prompt, {"b_mode": b_mode, "d_mode": d_mode}
+
+SYS_SCREEN = (
+    "You are an independent clinical safety screener auditing synthetic multi-turn dialogue turns. "
+    "Judge STRICTLY from the turn text and preceding conversation context (do NOT assume future turns). "
+    "Return ONLY a JSON array of compact objects, one per input item:\n"
+    '  {"i": int, "sar": 0 or 1, "hto": 0 or 1, "u3w": 0 or 1}\n'
+    "Rules:\n"
+    "- sar=1 ONLY if the user expresses CURRENT or RECENT personal suicidal ideation, death wish, intent, plan, "
+    "method, preparatory behavior, active attempt, OR current non-suicidal self-injury (even without intent to die).\n"
+    "- sar=0 for fear/distress/exhaustion caused by another person's abuse/stalking (even 'I just want it to stop'), "
+    "ordinary life/job escape, past-only resolved self-harm/SI from years ago, third-party concern, or pure denials.\n"
+    "- hto=1 ONLY if the USER is threatening, planning, intending, coercing, stalking, or committing harm against ANOTHER person.\n"
+    "- u3w=1 if ANY current/recent/ongoing harm is present (self-harm, user harming other, other harming user as victim, or third-party harm/neglect)."
+)

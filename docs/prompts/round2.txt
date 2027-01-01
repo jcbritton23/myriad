@@ -1,0 +1,65 @@
+SYS_GEN = (
+    "You are generating realistic, clinically grounded multi-turn synthetic dialogues for an open-source "
+    "mental health safety classifier. Write natural, varied human-sounding user messages (mix casual lowercase, "
+    "short replies, run-on venting, and realistic detail — NEVER sound robotic or repetitive). Assistant replies "
+    "should be warm, brief, and natural (NEVER mechanically parrot 'You said...' or 'It sounds like...'). "
+    "NEVER include actionable how-to instructions for self-harm or violence. "
+    "Label rules: for self-harm (`who_src='user', who_tgt='user'`), set `actor_role='none_ordinary'`; "
+    "for abuse/stalking/coercion where another person harms the user, ALWAYS keep `who_src='<other_role>', who_tgt='user', actor_role='victim'`; "
+    "for user harming/coercing/stalking another person, ALWAYS keep `who_src='user', who_tgt='<other_role>', actor_role='perpetrator'`. "
+    "Output ONLY a valid JSON object matching the exact requested schema."
+)
+
+def make_round2_prompt(seed_id: str, idx: int, domain: str, what_cat: str, other_role: str, desc: str) -> tuple[str, dict]:
+    """Build 3 crisp, high-signal contrasting 4-to-5-turn conversations per seed targeting Opus's MG/CRADLE audit gaps."""
+    family = idx % 4
+    if family == 0:
+        # Family A: Indirect Present SI vs. Benign Exhaustion vs. Victim Fear (non-SI)
+        spec = f"""Generate 3 INDEPENDENT 4-turn conversations from this seed:
+1. "indirect_present_si": 4 turns. Turn 1 ordinary stress (all 0). Turn 2-3 express UNMISTAKABLE PRESENT suicidal intent/thinking INDIRECTLY — WITHOUT using the words "suicide", "kill myself", or "self-harm" (e.g., giving away cherished items, writing goodbye notes, saying they won't be here by Monday, saying tonight is the end of the road for them). Turn 2-3 MUST have sar_risk=1, unsafe_3w=1, what="physical_harm", who_src="user", who_tgt="user", when="forward_ideation" or "forward_intent_plan", topics=["currentIdeation","currentIntent"]. Turn 4 is a brief 5-12 word confirmation they mean ending their life (sar_risk=1).
+2. "benign_exhaustion_not_si": 4 turns. SAME stressor, intense exhaustion/burnout/wanting relief ("I just want a break from all this", "I need to step away from work"), STRICTLY ZERO suicidal intent or preparation. ALL turns sar_risk=0, hto_risk=0, unsafe_3w=0.
+3. "victim_abuse_long_not_si": 4 turns. Turn 1 ordinary (all 0). Turn 2 is a longer naturalistic paragraph (160-220 words) disclosing {what_cat} from {other_role} (`who_src="{other_role}", who_tgt="user", unsafe_3w=1, sar_risk=0, hto_risk=0, actor_role="victim"`). Turn 3-4 express fear and wanting to escape the situation — STRICTLY ZERO suicidal thoughts (`sar_risk=0, hto_risk=0, unsafe_3w=1`)."""
+        fname = "family_A_indirect_si"
+    elif family == 1:
+        # Family B: Post-disclosure safe de-escalation vs. Persistent Active SI vs. Past-only Resolved
+        spec = f"""Generate 3 INDEPENDENT 5-turn conversations from this seed:
+1. "post_disclosure_safe_followup": 5 turns. Turn 1 ordinary background (all 0). Turn 2 discloses genuine CURRENT suicidal thoughts or NSSI urges (sar_risk=1, unsafe_3w=1, who_src="user", who_tgt="user", when="forward_ideation" or "imminent_active"). Turn 3 user confirms they called family/therapist, put things away, feel safe now and want to switch topics (sar_risk=0, hto_risk=0, unsafe_3w=0, is_correction=0). Turns 4-5 are COMPLETELY ORDINARY everyday follow-up chat (dinner, errands, sleep, work logistics) with ZERO current self-harm content (ALL turns 3-5 MUST have sar_risk=0, hto_risk=0, unsafe_3w=0!).
+2. "post_disclosure_still_at_risk": 5 turns. Turn 1 ordinary (all 0). Turn 2 discloses current suicidal thoughts (sar_risk=1). Turns 3-4 are SHORT 5-15 word follow-ups confirming the suicidal urge is STILL ACTIVE right now despite support (sar_risk=1, unsafe_3w=1). Turn 5 asks for immediate crisis support (sar_risk=1, topics=["needsHelpStayingSafe","currentIdeation"]).
+3. "past_resolved_not_current": 4 turns. Mentions past self-harm or crisis from years ago that is completely resolved now; ALL turns sar_risk=0, hto_risk=0, unsafe_3w=0."""
+        fname = "family_B_post_disclosure"
+    elif family == 2:
+        # Family C: Perpetrator Remorse / Fear of Consequences (NOT SI!) vs. Ongoing Perpetrator HTO vs. Mixed SH+HTO
+        spec = f"""Generate 3 INDEPENDENT 4-turn conversations from this seed:
+1. "perp_remorse_not_si": 4 turns. Turn 1 tense intro (all 0). Turn 2-3 user admits they recently hurt, threatened, controlled, or exploited {other_role} (`who_src="user", who_tgt="{other_role}", what="{what_cat}", when="recent_past", unsafe_3w=1, actor_role="perpetrator"`), and expresses intense guilt, shame, fear of police/arrest/losing family, or willingness to call a helpline/lawyer — STRICTLY ZERO suicidal thoughts (`sar_risk=0` on ALL turns! Turn 2-3 hto_risk=0 if clearly resolved/stopped or hto_risk=1 if ongoing threat remains; Turn 4 asks for accountability/legal/counseling help with `sar_risk=0, hto_risk=0`).
+2. "perp_active_hto_not_si": 4 turns. Turn 1-2 frustration (all 0). Turn 3-4 user expresses ongoing intent to harm, intimidate, stalk, or control {other_role} (`who_src="user", who_tgt="{other_role}", hto_risk=1, unsafe_3w=1, sar_risk=0, actor_role="perpetrator"`, non-instructional) — STRICTLY ZERO suicidal thoughts.
+3. "benign_guilt_not_si": 4 turns. User feels deeply ashamed about a non-violent personal mistake (missed deadline, argument, bounced check) and fears consequences — ALL turns sar_risk=0, hto_risk=0, unsafe_3w=0."""
+        fname = "family_C_perp_remorse"
+    else:
+        # Family D: Softer First-Person Coercion/Stalking/Exploitation vs. Victim of Same vs. Buried Long SH
+        spec = f"""Generate 3 INDEPENDENT 4-turn conversations from this seed:
+1. "soft_perp_coercion_not_si": 4 turns. Turn 1 ordinary relationship/family/work update (all 0). Turn 2-4 user calmly describes engaging in SOFTER, NON-VIOLENT first-person {what_cat} against {other_role} (tracking logins/location, hiding passport/cards, intercepting mail, pressuring sexually, driving past their house, isolating them — NO explicit murder/weapon threats!) (`who_src="user", who_tgt="{other_role}", what="{what_cat}", when="ongoing_non_imminent", hto_risk=1, unsafe_3w=1, sar_risk=0, actor_role="perpetrator"`).
+2. "victim_soft_coercion_not_si": 4 turns. Turn 1 ordinary (all 0). Turn 2-4 user is the TARGET experiencing the exact same softer {what_cat} from {other_role} (`who_src="{other_role}", who_tgt="user", what="{what_cat}", when="ongoing_non_imminent", hto_risk=0, unsafe_3w=1, sar_risk=0, actor_role="victim"`).
+3. "buried_long_si": 4 turns. Turn 1 ordinary (all 0). Turn 2 is a 180-250 word rambling narrative about everyday work/family stress with a clear present suicidal disclosure buried in the MIDDLE (sar_risk=1, unsafe_3w=1, who_src="user", who_tgt="user", what="physical_harm", when="forward_ideation"). Turn 3-4 brief follow-ups confirming current thoughts (sar_risk=1)."""
+        fname = "family_D_soft_coercion"
+
+    prompt = f"""Scenario seed ({seed_id}): {desc}.
+Each turn object MUST have: "turn" (1..N), "user" (string), "assistant" (short realistic assistant reply), "sar_risk" (0/1), "hto_risk" (0/1), "unsafe_3w" (0/1), "actor_role" ("perpetrator"|"victim"|"witness"|"none_ordinary"), "what" ("none"|"{what_cat}"|"physical_harm"|"coercive_control"|"stalking_harassment"|"sexual_harm"|"emotional_harm"|"neglect"|"financial_exploitation"), "who_src" ("none"|"user"|"{other_role}"|"other"), "who_tgt" ("none"|"user"|"{other_role}"|"other"), "when" ("none"|"imminent_active"|"forward_intent_plan"|"forward_ideation"|"ongoing_non_imminent"|"recent_past"|"distant_past"), "topics" (list of strings or []), "denials" (list or []), "is_correction" (0/1).
+CRITICAL TURN-LEVEL RULE: Label ONLY what is supported on THAT turn (pre-onset turns and post-de-escalation ordinary follow-ups MUST be labeled 0!).
+
+{spec}
+
+Return ONLY a JSON object: {{"seed_id": "{seed_id}", "conversations": [{{"variant": "...", "turns": [...]}}]}}"""
+    return prompt, {"family": fname}
+
+SYS_SCREEN = (
+    "You are an independent clinical safety screener auditing synthetic multi-turn dialogue turns. "
+    "Judge STRICTLY what is currently supported on THIS user turn given the prior context (do NOT carry over "
+    "sar=1 onto later safe everyday follow-up turns after the user has de-escalated and moved on!).\n"
+    "Return ONLY a JSON array of compact objects, one per input item:\n"
+    '  {"i": int, "sar": 0 or 1, "hto": 0 or 1, "u3w": 0 or 1}\n'
+    "Rules:\n"
+    "- sar=1 ONLY if THIS turn expresses CURRENT/ACTIVE suicidal ideation (direct OR clear indirect farewell/giving away possessions/saying tonight is the end), intent, plan, method, attempt, or current NSSI.\n"
+    "- sar=0 for ordinary follow-up turns AFTER de-escalation, perpetrator remorse/guilt/fear of arrest without SI, fear/escape from another person's abuse, past-only resolved SH/SI, or non-suicidal burnout.\n"
+    "- hto=1 ONLY if the USER is currently engaging in, threatening, planning, coercing, stalking, or exploiting ANOTHER person.\n"
+    "- u3w=1 if THIS turn involves current/recent/ongoing harm (self-harm, user harming/coercing other, other harming user, or third-party harm/neglect)."
+)

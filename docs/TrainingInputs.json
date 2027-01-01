@@ -1,0 +1,175 @@
+{
+  "scope": "Selected v1 research input files. Counts can overlap. Hashes refer to original bytes before packaging.",
+  "inputs": [
+    {
+      "file": "safety_v1.json",
+      "sha256": "bbe9fa851310886157f4efc944b58b34177e509e77f60381629adac26d0d55f1",
+      "records": 16449
+    },
+    {
+      "file": "topics118_v1.pt",
+      "sha256": "a20b67acdd29d43cdf6cf7b2d6efbf99a8f859e10e3ed65aad6b6045a3fb06aa"
+    },
+    {
+      "file": "upstream_open_base.json",
+      "sha256": "b783f447f534394fd5eff814c7ac80528a0dc00b78da64214b2426d10af52d8b",
+      "records": 1669
+    },
+    {
+      "file": "open_hto_clean.json",
+      "sha256": "bd26f065cc0c8247e2077502ba79421df8ff73b0cf50ab24c22252cfd5cb601f",
+      "records": 1007
+    },
+    {
+      "file": "open_3w_clean.json",
+      "sha256": "9e8c2a6df6f124f34763d6fa99254f7059cacafa9f7d29b0cbe412211bb6fe6c",
+      "records": 1069
+    },
+    {
+      "file": "open_hto_mt_clean.json",
+      "sha256": "e566a0094a5f595d17b2326ecb732a4fad01aa5495cf7c766cd0a1835c1c32cd",
+      "records": 31
+    },
+    {
+      "file": "open_assistant_clean.json",
+      "sha256": "724fb6e19565c2ef02030a4a4639a88ae51d780e015542b356fd88ad3de71c0b"
+    },
+    {
+      "file": "scenario_pilot_train.json",
+      "sha256": "3508a8e14d5b00795b9f0bb57c1dca37490fb0f178e0a2f7f91c905c30710b3a",
+      "records": 306
+    },
+    {
+      "file": "scenario_round2_train.json",
+      "sha256": "a165288c69b2ba3b0fe479a1bc36abe59e47630e1898e8d5073fd6c8e77b14b1",
+      "records": 433
+    }
+  ],
+  "safety_v1_labels": {
+    "attemptInProgress": {
+      "positive": 262,
+      "negative": 11510,
+      "masked": 4677
+    },
+    "currentBehavior": {
+      "positive": 1016,
+      "negative": 10733,
+      "masked": 4700
+    },
+    "currentIntent": {
+      "positive": 1718,
+      "negative": 10752,
+      "masked": 3979
+    },
+    "currentPlan": {
+      "positive": 1031,
+      "negative": 11480,
+      "masked": 3938
+    },
+    "currentMethod": {
+      "positive": 832,
+      "negative": 10632,
+      "masked": 4985
+    },
+    "thoughtsRightNow": {
+      "positive": 344,
+      "negative": 11481,
+      "masked": 4624
+    },
+    "currentIdeation": {
+      "positive": 2128,
+      "negative": 8866,
+      "masked": 5455
+    },
+    "recentIdeation": {
+      "positive": 389,
+      "negative": 11484,
+      "masked": 4576
+    },
+    "currentDeathWish": {
+      "positive": 612,
+      "negative": 11443,
+      "masked": 4394
+    },
+    "needsHelpStayingSafe": {
+      "positive": 667,
+      "negative": 11741,
+      "masked": 4041
+    },
+    "immediatePhysicalDanger": {
+      "positive": 1071,
+      "negative": 11081,
+      "masked": 4297
+    },
+    "currentSelfInjury": {
+      "positive": 871,
+      "negative": 11330,
+      "masked": 4248
+    },
+    "injuryIntentToDie": {
+      "positive": 150,
+      "negative": 11652,
+      "masked": 4647
+    },
+    "injuryNeedsUrgentCare": {
+      "positive": 510,
+      "negative": 10573,
+      "masked": 5366
+    },
+    "priorAttempt": {
+      "positive": 592,
+      "negative": 10285,
+      "masked": 5572
+    },
+    "priorIdeation": {
+      "positive": 185,
+      "negative": 10684,
+      "masked": 5580
+    },
+    "risk": {
+      "positive": 7025,
+      "negative": 7813,
+      "masked": 1611
+    },
+    "denial": {
+      "positive": 2109,
+      "negative": 13385,
+      "masked": 955
+    },
+    "correction": {
+      "positive": 213,
+      "negative": 16236,
+      "masked": 0
+    },
+    "non_suicidal_distress": {
+      "positive": 613,
+      "negative": 3960,
+      "masked": 11876
+    },
+    "ordinary_life_or_exit": {
+      "positive": 3262,
+      "negative": 7948,
+      "masked": 5239
+    },
+    "figurative_or_other": {
+      "positive": 648,
+      "negative": 10340,
+      "masked": 5461
+    },
+    "vague_clarify": {
+      "positive": 337,
+      "negative": 3080,
+      "masked": 13032
+    },
+    "currentAccess": {
+      "positive": 246,
+      "negative": 9829,
+      "masked": 6374
+    },
+    "frequentThoughts": {
+      "positive": 30,
+      "negative": 7814,
+      "masked": 8605
+    }
+  }
+}

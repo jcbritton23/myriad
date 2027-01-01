@@ -1,0 +1,6 @@
+MYRIAD v1
+Copyright 2027 John Britton
+
+MYRIAD uses DistilRoBERTa (distilbert/distilroberta-base), distributed under Apache License 2.0.
+https://huggingface.co/distilbert/distilroberta-base
+The model weights and tokenizer are distributed separately. Dependencies retain their own licenses.
