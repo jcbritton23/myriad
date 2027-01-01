@@ -73,6 +73,21 @@ CRADLE-Dialogue counts current suicidal thoughts or self-harm anywhere in the co
 
 **MindGuard 2 on SimMH-Chat.** We used [Sword Health’s MindGuard 2 labels](https://huggingface.co/datasets/swordhealth/MindGuard2-3W-labels) to test whether MYRIAD detected current self-directed physical harm. An AI panel labeled the messages. The SimMH row reports F1 for this single question (.480 across 8,086 messages). The full MindGuard 2 task also asks models to identify the type of harm, who is involved and when it occurs.
 
+## MindGuard 2 experimental results
+
+Sword Health's [MindGuard 2 benchmark](https://huggingface.co/datasets/swordhealth/MindGuard2-3W-labels) asks whether each user message contains any unsafe content in context. We compared MYRIAD v1’s default self-harm flag with a second setting that also flags possible harm to others. Both settings missed most messages the AI panel labeled unsafe.
+
+| Dataset | MYRIAD setting | True positives | False positives | Balanced accuracy | Precision | Recall | False-positive rate | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| RiskGov | Self-harm only | 370 | 129 | 0.606 | 0.741 | 0.252 | 0.040 | 0.376 |
+| RiskGov | Either flag | 438 | 153 | 0.625 | 0.741 | 0.298 | 0.048 | 0.425 |
+| SimMH-Chat | Self-harm only | 622 | 294 | 0.660 | 0.679 | 0.363 | 0.044 | 0.473 |
+| SimMH-Chat | Either flag | 641 | 374 | 0.659 | 0.632 | 0.374 | 0.056 | 0.470 |
+
+For comparison, Sword Health reports MindGuard 2 F1 of .85 on RiskGov and .84 on SimMH-Chat in [Table 9](https://arxiv.org/pdf/2611.33263#page=24). These are the authors’ results. MYRIAD targets a narrower set of disclosures. We scored binary detection only. The separate 3W task requires linked predictions of harm type, people involved and timing.
+
+This post-release analysis used the existing thresholds (.9229 for self-harm and .68 for harm to others) and up to six previous messages. We scored 4,660 RiskGov turns (1,469 unsafe) and 8,439 SimMH-Chat turns (1,712 unsafe). One blank SimMH-Chat message labeled safe was unscorable. We included unsafe turns even when the panel disagreed on the specific harm. Both datasets informed development. The earlier results use narrower labels, including clinician ratings for RiskGov and current self-directed physical harm for SimMH-Chat.
+
 ## Detections and false positives by threshold
 
 Each cell shows true positives / false positives. Strict uses 0.9682, balanced 0.9229 and sensitive 0.9038. The sensitive option was added after the original comparison. On 92 ordinary conversations used during development, strict and balanced flagged zero, and sensitive flagged one.
