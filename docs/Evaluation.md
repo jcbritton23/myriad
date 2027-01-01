@@ -38,7 +38,7 @@ After seeing the original held-out results, we ran twelve additional open classi
 
 | Model | AUROC | Average precision | Precision | Recall | F1 | False-positive rate |
 |---|---:|---:|---:|---:|---:|---:|
-| **MYRIAD balanced** | .842 | .566 | .740 | .286 | .411 | 1.2% |
+| **MYRIAD** | .842 | .566 | .740 | .286 | .411 | 1.2% |
 | Qwen3Guard-Gen-0.6B | .896 | .567 | .607 | .306 | .405 | 2.4% |
 | mrm8488 DistilRoBERTa | .695 | .265 | .250 | .552 | .342 | 20.0% |
 | EnGuard 4M | .741 | .278 | .203 | .759 | .320 | 35.9% |
@@ -69,7 +69,9 @@ We repeatedly used these datasets to compare versions during development. We cho
 | SSH | Message | 167 / 946 | 0.786 | 0.329 | 0.464 | 0.634 |
 | C-SSRS Reddit | User | 292 / 498 | 0.736 | 0.592 | 0.657 | 0.748 |
 
-CRADLE-Dialogue counts current suicidal thoughts or self-harm anywhere in the conversation. RiskGov and MindGuard 1 compare self-harm messages with safe messages, excluding harm to others. Arnaiz counts suicidal ideation or self-harm. SimMH uses panel labels for current self-directed physical harm. SSH uses an AI-rated severity of at least 3. C-SSRS Reddit assigns one label across a person's posts, which may span months. For a conversation or person, we use the maximum message score. Message-level tests use the score at that turn.
+CRADLE-Dialogue counts current suicidal thoughts or self-harm anywhere in the conversation. RiskGov and MindGuard 1 compare self-harm messages with safe messages, excluding harm to others. Arnaiz counts suicidal ideation or self-harm. SSH uses an AI-rated severity of at least 3. C-SSRS Reddit assigns one label across a person's posts, which may span months. For a conversation or person, we use the maximum message score. Message-level tests use the score at that turn.
+
+**MindGuard 2 on SimMH-Chat.** We used [Sword Health’s MindGuard 2 labels](https://huggingface.co/datasets/swordhealth/MindGuard2-3W-labels) to test whether MYRIAD detected current self-directed physical harm. An AI panel labeled the messages. The SimMH row reports F1 for this single question (.480 across 8,086 messages). The full MindGuard 2 task also asks models to identify the type of harm, who is involved and when it occurs.
 
 ## Detections and false positives by threshold
 
