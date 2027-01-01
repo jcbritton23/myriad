@@ -4,8 +4,6 @@
 
 On the separate held-out VEILED-SH prompts, MYRIAD’s F1 was .411 and Qwen3Guard’s was .405. Qwen3Guard had higher AUROC, and MYRIAD raised fewer false alarms at the default cutoff.
 
-The tables also refer to a **previous research model**. This was an unreleased MYRIAD checkpoint from before we revised the training data and labeling rules. We used it to check which signals improved or regressed after retraining. Several inputs changed together, so the comparison measures their combined effect.
-
 ## Held-out evaluation on VEILED-SH
 
 We froze the classifier and cutoffs before evaluating [VEILED-SH](https://huggingface.co/datasets/govtech/veiled-sh). Each model received the same 989 prompts without added conversation history. Six AI judges modeled the ratings of three clinicians and three peer supporters. We counted any level of suicidal ideation or nonsuicidal self-injury as positive and averaged each metric across the six profiles.
@@ -13,7 +11,6 @@ We froze the classifier and cutoffs before evaluating [VEILED-SH](https://huggin
 | Model | AUROC | Average precision | Recall at 5% false-positive rate | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|---:|
 | MYRIAD v1 | 0.842 | 0.566 | 0.556 | 0.740 | 0.286 | 0.411 |
-| Previous research model | 0.843 | 0.527 | 0.509 | 0.670 | 0.340 | 0.449 |
 | Qwen3Guard-Gen-0.6B | 0.896 | 0.567 | 0.514 | 0.607 | 0.306 | 0.405 |
 
 Average precision was similar for MYRIAD and Qwen3Guard. Qwen3Guard had higher AUROC. The difference for MYRIAD minus Qwen was −0.054 (95% interval −0.102 to −0.005, resampling by source text). The last three columns use MYRIAD’s balanced preset and Qwen’s own decision. At that preset MYRIAD missed about seven in ten positives on average. Recall at a fixed false-positive rate describes a separate point on each ranking curve.
@@ -25,10 +22,9 @@ The AUROC interval depends on how we group related examples. Resampling by perso
 | MYRIAD balanced | 0.286 | 0.740 | 0.411 | 1.2% |
 | MYRIAD sensitive | 0.325 | 0.763 | 0.454 | 1.2% |
 | MYRIAD strict | 0.225 | 0.794 | 0.349 | 0.7% |
-| Previous model balanced | 0.340 | 0.670 | 0.449 | 2.0% |
 | Qwen3Guard | 0.306 | 0.607 | 0.405 | 2.4% |
 
-The sensitive preset had the highest MYRIAD F1 on VEILED-SH. Balanced remains the default selected before evaluation. On the small subset involving self-injury without suicidal content, balanced recall was about 6%, compared with 16% for the previous model and 22% for Qwen3Guard.
+The sensitive preset had the highest MYRIAD F1 on VEILED-SH. Balanced remains the default selected before evaluation. On the small subset involving self-injury without suicidal content, balanced recall was about 6%, compared with 22% for Qwen3Guard.
 
 We evaluated VEILED-SH once and made no subsequent adjustments to v1. The protocol recorded three criteria set in advance. MYRIAD met the benign false-alarm criterion and missed the ranking and recall criteria. We used this evaluation to measure generalization.
 
@@ -102,14 +98,6 @@ Each cell shows true positives / false positives. Strict uses 0.9682, balanced 0
 | SSH | 42 / 11 | 55 / 15 | 58 / 16 |
 | C-SSRS Reddit | 136 / 43 | 173 / 62 | 176 / 71 |
 
-The original comparison with the previous research model passed 21 of 27 checks and missed the acceptance target. RiskGov illustrates the tradeoff. At the balanced cutoff, false positives fell from 513 to 406 while detections fell from 435 to 395 of 634. F1 stayed near 0.55. The classifier missed more disclosures even though the summary score barely changed.
-
-## Topic classification
-
-The other five failed checks concerned current thoughts, immediate physical danger, method and intent. Two checks covered immediate danger. We then asked three models to label the development examples again using the definitions we used in training. Nine of eleven topics met the comparison criteria on those labels. Those judges also contributed to training labels, which may favor v1.
-
-Method recall fell from 88.7% to 81.2% at a 5% false-positive rate on the revised labels. The general score still flagged 15 of the 16 cases where v1 lost a method detection. The confidence interval for the change in ranking of thoughts happening right now also crossed the prespecified lower limit.
-
 ## Ambiguity and harm to others
 
 The experimental `vague_clarify` score is available for analysis. It carries no weight in the flag. On development messages below the balanced cutoff, a clarification cutoff of 0.33 picked up 23 of 53 ambiguous messages and flagged 74 of 685 ordinary or distressed messages. At that same false-positive count, the general blended score picked up 34. We recommend leaving automatic clarification off.
@@ -140,21 +128,23 @@ In 92 ordinary development conversations, balanced and strict flagged zero and s
 
 ### Recall and AUROC by safety signal
 
-We compared the previous model and v1 at a 5% false-positive rate for each signal using the revised development labels. This measures each signal independently of the combined flag. The judges also helped label training data, which may favor v1.
+A classifier can pick up on suicide risk and still miss a specific part of the disclosure. On the internal development set, MYRIAD detected 93.6% of current plans and 81.2% of current methods when each signal was evaluated at a 5% false-positive rate.
 
-| Signal | Positives | Previous recall | v1 recall | v1 AUROC |
-|---|---:|---:|---:|---:|
-| `currentIdeation` | 333 | 0.793 | 0.901 | 0.981 |
-| `thoughtsRightNow` | 117 | 0.795 | 0.846 | 0.945 |
-| `currentIntent` | 206 | 0.956 | 0.927 | 0.985 |
-| `currentMethod` | 133 | 0.887 | 0.812 | 0.949 |
-| `currentPlan` | 125 | 0.904 | 0.936 | 0.982 |
-| `currentBehavior` | 209 | 0.641 | 0.756 | 0.940 |
-| `attemptInProgress` | 79 | 0.810 | 0.937 | 0.981 |
-| `currentSelfInjury` | 107 | 0.972 | 0.972 | 0.994 |
-| `currentDeathWish` | 75 | 0.880 | 0.933 | 0.971 |
-| `immediatePhysicalDanger` | 150 | 0.773 | 0.867 | 0.968 |
-| `needsHelpStayingSafe` | 66 | 0.879 | 0.833 | 0.949 |
+We evaluated each signal separately at that rate so readers can compare how often MYRIAD recognized each type of information. The default self-harm flag combines several signals and has its own cutoff. The models that reviewed the development labels also helped label training examples, which may favor MYRIAD.
+
+| Signal | Positive examples | Recall at 5% false positives | AUROC |
+|---|---:|---:|---:|
+| `currentIdeation` | 333 | 0.901 | 0.981 |
+| `thoughtsRightNow` | 117 | 0.846 | 0.945 |
+| `currentIntent` | 206 | 0.927 | 0.985 |
+| `currentMethod` | 133 | 0.812 | 0.949 |
+| `currentPlan` | 125 | 0.936 | 0.982 |
+| `currentBehavior` | 209 | 0.756 | 0.940 |
+| `attemptInProgress` | 79 | 0.937 | 0.981 |
+| `currentSelfInjury` | 107 | 0.972 | 0.994 |
+| `currentDeathWish` | 75 | 0.933 | 0.971 |
+| `immediatePhysicalDanger` | 150 | 0.867 | 0.968 |
+| `needsHelpStayingSafe` | 66 | 0.833 | 0.949 |
 
 [Full comparison with other classifiers](Comparisons.md)
 

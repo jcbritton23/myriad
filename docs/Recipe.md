@@ -29,13 +29,13 @@ For selected labels we used GLM 5.3 and Qwen3.8-27B with GPT-OSS 120B to resolve
 
 ## Threshold selection
 
-Compute the [standalone score](Training.md) first. For the balanced and strict presets, search cutoffs from 0.3000 in increments of 0.0001. Choose the lowest cutoff that stays within the previous model’s internal false positive rate for that preset and flags none of 92 ordinary development conversations. Because those 92 conversations helped set the cutoff, we need separate conversations to estimate how often the model will flag ordinary exchanges.
+Compute the [standalone score](Training.md) first. For the balanced and strict presets, search cutoffs from 0.3000 in increments of 0.0001. For each preset, choose the lowest cutoff that flags none of the 92 ordinary development conversations and stays within the false-positive limit on the original development set. Of 839 negative messages, the limits were 96 false flags for balanced and 72 for strict. Because those 92 conversations helped set the cutoff, we need separate conversations to estimate how often the model will flag ordinary exchanges.
 
 ## Final model selection
 
 The two joint runs used the same base weights. One used the corrected labels and the other added targeted pairs. The first resolved 14 of 36 development pairs correctly, compared with 13 for the additional-pairs run. The selected checkpoint uses the first run. Matched examples generated earlier remain in the base file.
 
-The sensitive preset was evaluated later. We chose the highest cutoff on the same grid that recovered the earlier model’s 788 detections on the original development labels. This produced 103 false flags, compared with 96 at balanced. We retained the original 90/10 formula after comparing it with four alternatives on development data.
+The sensitive preset was evaluated later. We chose the highest cutoff on the same grid that detected at least 788 of 875 positive messages on the original development labels. This produced 103 false flags, compared with 96 at balanced. We retained the original 90/10 formula after comparing it with four alternatives on development data.
 
 [Input fingerprints](TrainingInputs.json) identify the research files. The prompt archive covers selected stages. Exact replay also requires the original examples, saved votes, sampling code, auxiliary inputs and environment. The standalone inference package loads only the encoder and heads it uses. The intermediate research bundle also contains retrieval components for separate integration work.
 
