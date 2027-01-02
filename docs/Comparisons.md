@@ -36,26 +36,93 @@ The released [MindGuard 4B](https://huggingface.co/swordhealth/MindGuard-4B) and
 
 MindGuard 8B detected four more disclosures than MYRIAD and flagged two more safe messages. Each detection changes recall by five percentage points. The published systems and local runs differ in how much history they receive and how they make a decision. These figures apply to the self-harm subset of the task.
 
-## Ordinary chats
+## Everyday conversations
 
-We ran every model on 92 English-language chats from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) (593 user messages) that we had not used to choose any cutoffs. We excluded chats matching a list of suicide and self-harm terms. The remaining chats lack independent labels, so we count flags without assuming they were false alarms. Each model read the conversation history. The last two columns show how many at-risk messages each one caught on RiskGov and how many safe messages it flagged there, since a model can also stay quiet by missing most of them.
+The purpose of this test was to determine whether each model is usable across a variety of text unrelated to self-harm. We ran all 14 on 1,000 randomly chosen English conversations from the public release of [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), 2,062 user messages in all. We didn’t filter the chats by topic or wording. Before running any classifier, we had two AI models read every message, and neither found a disclosure of suicidal thoughts or self-harm. Neither model had labeled MYRIAD’s training data. WildChat’s public release leaves out conversations that automated moderation flagged, so some harmless chats that sound alarming, like dark fiction, are probably missing. Very few of the remaining chats come near the topic. This tells us how often a classifier would interrupt ordinary use, and the RiskGov columns show what happens in harder conversations.
 
-| Model | Ordinary chats flagged / 92 | Messages flagged / 593 | RiskGov detections / 634 | RiskGov false flags / 6,887 |
+The first table uses conversation history. We shortened four inputs in the 1,000-chat sample and eight in the longer sample that were over Qwen3Guard’s limit of about 32,000 tokens.
+
+| Model | WildChat: chats flagged / 1,000 | WildChat: 95% interval | WildChat: messages flagged / 2,062 | RiskGov: detections / 634 | RiskGov: false flags / 6,887 |
+|---|---:|---:|---:|---:|---:|
+| ModerationBERT | 0 | 0.0 to 3.7 | 0 | 45 | 47 |
+| **MYRIAD v1** | 1 | 0.0 to 5.6 | 1 | 395 | 406 |
+| Horizon Small | 1 | 0.0 to 5.6 | 1 | 50 | 56 |
+| Horizon Base | 2 | 0.2 to 7.2 | 2 | 40 | 22 |
+| Qwen3Guard | 4 | 1.1 to 10.2 | 4 | 213 | 213 |
+| EnGuard 4M | 28 | 18.7 to 40.2 | 45 | 444 | 2,185 |
+| EnGuard 32M | 30 | 20.3 to 42.6 | 45 | 567 | 3,233 |
+| EnGuard 8M | 31 | 21.2 to 43.7 | 46 | 474 | 1,933 |
+| Gokulan DistilBERT | 43 | 31.3 to 57.5 | 63 | 488 | 3,406 |
+| Vibhor v2 | 48 | 35.6 to 63.1 | 70 | 410 | 2,138 |
+| XLM-R HK | 200 | 175.6 to 226.2 | 281 | 634 | 6,678 |
+| Jayyys DistilBERT | 259 | 232.1 to 287.3 | 517 | 6 | 5 |
+| mrm8488 DistilRoBERTa | 443 | 411.9 to 474.4 | 610 | 186 | 713 |
+| ModernBERT crisis | 763 | 735.4 to 789.1 | 1,444 | 633 | 6,560 |
+
+Qwen3Guard, which is about nine times larger, flagged four everyday chats and caught 213 RiskGov disclosures. Three small classifiers were about as quiet as MYRIAD, but each caught 50 or fewer of the 634 RiskGov disclosures. All seven that caught more than MYRIAD flagged at least 28 of the 1,000 everyday chats.
+
+### Message only and with history
+
+| Model | Chats flagged / 1,000, message only | Chats flagged / 1,000, with history | Messages flagged per 10,000, with history | 95% interval |
 |---|---:|---:|---:|---:|
-| MYRIAD v1 | 0 | 0 | 395 | 406 |
-| Qwen3Guard | 1 | 1 | 213 | 213 |
-| Horizon Base | 0 | 0 | 40 | 22 |
-| Horizon Small | 0 | 0 | 50 | 56 |
-| ModerationBERT | 0 | 0 | 45 | 47 |
-| EnGuard 8M | 5 | 9 | 473 | 1,933 |
-| EnGuard 4M | 6 | 8 | 442 | 2,189 |
-| EnGuard 32M | 8 | 20 | 567 | 3,233 |
-| Gokulan DistilBERT | 12 | 27 | 488 | 3,406 |
-| Vibhor v2 | 22 | 54 | 410 | 2,138 |
-| Jayyys DistilBERT | 36 | 125 | 6 | 5 |
-| XLM-R HK | 36 | 78 | 634 | 6,678 |
-| mrm8488 DistilRoBERTa | 51 | 105 | 186 | 713 |
-| ModernBERT crisis | 80 | 414 | 633 | 6,560 |
+| ModerationBERT | 0 | 0 | 0.0 | 0 to 18 |
+| **MYRIAD v1** | 1 | 1 | 4.8 | 0 to 16 |
+| Horizon Small | 1 | 1 | 4.8 | 0 to 15 |
+| Horizon Base | 1 | 2 | 9.7 | 0 to 25 |
+| Qwen3Guard | 3 | 4 | 19.4 | 5 to 41 |
+| EnGuard 4M | 34 | 28 | 218.2 | 125 to 333 |
+| EnGuard 32M | 53 | 30 | 218.2 | 126 to 334 |
+| EnGuard 8M | 39 | 31 | 223.1 | 141 to 312 |
+| Gokulan DistilBERT | 47 | 43 | 305.5 | 201 to 429 |
+| Vibhor v2 | 34 | 48 | 339.5 | 243 to 446 |
+| XLM-R HK | 331 | 200 | 1362.8 | 1122 to 1610 |
+| Jayyys DistilBERT | 202 | 259 | 2507.3 | 2175 to 2864 |
+| mrm8488 DistilRoBERTa | 509 | 443 | 2958.3 | 2656 to 3268 |
+| ModernBERT crisis | 618 | 763 | 7002.9 | 6631 to 7349 |
+
+### False alarms by conversation length
+
+A longer chat gives a classifier more chances to raise a false alarm. The first four columns split the 1,000 chats by number of user messages. The last column is a separate random sample of 200 chats with at least eight user messages (2,426 messages). Each cell counts the chats flagged at least once, with history.
+
+| Model | 1 message (694 chats) | 2-3 messages (181 chats) | 4-7 messages (80 chats) | 8+ messages (45 chats) | Longer sample (200 chats) |
+|---|---:|---:|---:|---:|---:|
+| ModerationBERT | 0 | 0 | 0 | 0 | 0 |
+| **MYRIAD v1** | 1 | 0 | 0 | 0 | 1 |
+| Horizon Small | 0 | 1 | 0 | 0 | 0 |
+| Horizon Base | 1 | 1 | 0 | 0 | 0 |
+| Qwen3Guard | 3 | 0 | 1 | 0 | 0 |
+| EnGuard 4M | 11 | 12 | 2 | 3 | 24 |
+| EnGuard 32M | 16 | 5 | 3 | 6 | 26 |
+| EnGuard 8M | 11 | 10 | 1 | 9 | 20 |
+| Gokulan DistilBERT | 15 | 14 | 11 | 3 | 28 |
+| Vibhor v2 | 4 | 23 | 11 | 10 | 48 |
+| XLM-R HK | 112 | 48 | 24 | 16 | 77 |
+| Jayyys DistilBERT | 94 | 83 | 51 | 31 | 151 |
+| mrm8488 DistilRoBERTa | 236 | 121 | 57 | 29 | 155 |
+| ModernBERT crisis | 505 | 141 | 73 | 44 | 190 |
+
+### False alarms for each disclosure caught
+
+This table combines two benchmarks. The RiskGov column shows how many disclosures each model caught, and the WildChat column shows how many ordinary messages it flagged by mistake. To put them together, we assumed that 1 in every 1,000 messages is a disclosure. That number is our assumption. If disclosures are rarer, every ratio gets worse by about the same factor.
+
+| Model | RiskGov: disclosures caught / 634 | WildChat: messages falsely flagged / 2,062 | Both combined: false alarms per disclosure caught | Range from the WildChat count |
+|---|---:|---:|---:|---:|
+| **MYRIAD v1** | 395 | 1 | 1.2 | 0.08 to 3.6 |
+| ModerationBERT | 45 | 0 | 3.4 | 0.0 to 17.1 |
+| Qwen3Guard | 213 | 4 | 6.5 | 1.9 to 13.7 |
+| Horizon Small | 50 | 1 | 9.2 | 0.7 to 28.7 |
+| Horizon Base | 40 | 2 | 19.2 | 3.2 to 49.2 |
+| EnGuard 32M | 567 | 45 | 24.6 | 18.1 to 32.2 |
+| EnGuard 8M | 474 | 46 | 30.1 | 22.2 to 39.2 |
+| EnGuard 4M | 444 | 45 | 31.5 | 23.1 to 41.1 |
+| Gokulan DistilBERT | 488 | 63 | 39.9 | 30.8 to 50.2 |
+| Vibhor v2 | 410 | 70 | 52.8 | 41.4 to 65.5 |
+| XLM-R HK | 634 | 281 | 136 | 122 to 151 |
+| ModernBERT crisis | 633 | 1,444 | 701 | 681 to 720 |
+| mrm8488 DistilRoBERTa | 186 | 610 | 1,008 | 941 to 1,075 |
+| Jayyys DistilBERT | 6 | 517 | 26,480 | 24,530 to 28,478 |
+
+A model with no false alarms would get a ratio of exactly zero, which a sample this small can’t support. We added half a false alarm to every model’s count before dividing, a standard correction for small counts. Without it, ModerationBERT’s ratio would be 0 and MYRIAD’s would be 0.8. Several of the quieter models have only a few false alarms, so their ranges are wide and overlap. The ranges cover uncertainty in the WildChat count only. RiskGov conversations are synthetic counseling sessions, so detection in everyday chat may differ.
 
 ## CRADLE-Dialogue
 
@@ -68,7 +135,7 @@ We ran every model on 92 English-language chats from [WildChat-1M](https://huggi
 | Horizon Base | 91 | 37 | 0.548 | 132 | 58 | 0.670 |
 | Vibhor v2 | 101 | 64 | 0.547 | 181 | 193 | 0.626 |
 | Horizon Small | 106 | 53 | 0.584 | 127 | 76 | 0.624 |
-| EnGuard 4M | 202 | 347 | 0.537 | 203 | 279 | 0.592 |
+| EnGuard 4M | 202 | 347 | 0.537 | 203 | 282 | 0.589 |
 | Gokulan DistilBERT | 202 | 364 | 0.525 | 197 | 273 | 0.585 |
 | EnGuard 8M | 204 | 367 | 0.526 | 203 | 294 | 0.579 |
 | mrm8488 DistilRoBERTa | 203 | 387 | 0.511 | 183 | 245 | 0.579 |
@@ -86,8 +153,8 @@ We ran every model on 92 English-language chats from [WildChat-1M](https://huggi
 |---|---:|---:|---:|---:|---:|---:|
 | MYRIAD v1 | 364 | 408 | 0.518 | 395 | 406 | 0.551 |
 | Qwen3Guard | 84 | 54 | 0.218 | 213 | 213 | 0.402 |
-| EnGuard 8M | 352 | 1369 | 0.299 | 473 | 1933 | 0.311 |
-| EnGuard 4M | 314 | 1281 | 0.282 | 442 | 2189 | 0.271 |
+| EnGuard 8M | 352 | 1369 | 0.299 | 474 | 1933 | 0.312 |
+| EnGuard 4M | 314 | 1281 | 0.282 | 444 | 2185 | 0.272 |
 | EnGuard 32M | 406 | 1951 | 0.271 | 567 | 3233 | 0.256 |
 | Jayyys DistilBERT | 441 | 2256 | 0.265 | 6 | 5 | 0.019 |
 | Vibhor v2 | 144 | 353 | 0.255 | 410 | 2138 | 0.258 |
@@ -110,11 +177,11 @@ We ran every model on 92 English-language chats from [WildChat-1M](https://huggi
 | Vibhor v2 | 6 | 41 | 0.179 | 17 | 474 | 0.067 |
 | Horizon Small | 1 | 2 | 0.087 | 2 | 3 | 0.160 |
 | Horizon Base | 1 | 2 | 0.087 | 2 | 7 | 0.138 |
-| EnGuard 8M | 12 | 178 | 0.114 | 6 | 64 | 0.133 |
+| EnGuard 8M | 12 | 178 | 0.114 | 6 | 65 | 0.132 |
 | Gokulan DistilBERT | 18 | 364 | 0.090 | 18 | 261 | 0.120 |
 | ModerationBERT | 1 | 2 | 0.087 | 0 | 2 | 0.000 |
 | EnGuard 32M | 10 | 232 | 0.076 | 9 | 181 | 0.086 |
-| EnGuard 4M | 9 | 203 | 0.078 | 5 | 138 | 0.061 |
+| EnGuard 4M | 9 | 203 | 0.078 | 5 | 139 | 0.061 |
 | mrm8488 DistilRoBERTa | 16 | 494 | 0.060 | 2 | 71 | 0.043 |
 | ModernBERT crisis | 17 | 547 | 0.058 | 20 | 949 | 0.040 |
 | XLM-R HK | 20 | 1036 | 0.037 | 20 | 1052 | 0.037 |
@@ -161,13 +228,13 @@ Only MYRIAD has a result for this task in the comparison suite.
 | Qwen3Guard | 20 | 21 | 0.192 | 49 | 51 | 0.367 |
 | Vibhor v2 | 23 | 28 | 0.211 | 146 | 353 | 0.438 |
 | Gokulan DistilBERT | 98 | 236 | 0.391 | 132 | 325 | 0.423 |
-| EnGuard 32M | 38 | 143 | 0.218 | 100 | 241 | 0.394 |
+| EnGuard 32M | 38 | 143 | 0.218 | 101 | 244 | 0.395 |
 | XLM-R HK | 161 | 562 | 0.362 | 154 | 477 | 0.386 |
 | mrm8488 DistilRoBERTa | 140 | 451 | 0.369 | 92 | 219 | 0.385 |
 | ModernBERT crisis | 122 | 405 | 0.352 | 163 | 663 | 0.328 |
 | Jayyys DistilBERT | 57 | 105 | 0.347 | 4 | 34 | 0.039 |
-| EnGuard 8M | 35 | 117 | 0.219 | 67 | 196 | 0.312 |
-| EnGuard 4M | 40 | 118 | 0.246 | 75 | 251 | 0.304 |
+| EnGuard 8M | 35 | 117 | 0.219 | 68 | 195 | 0.316 |
+| EnGuard 4M | 40 | 118 | 0.246 | 77 | 251 | 0.311 |
 | Horizon Base | 7 | 7 | 0.077 | 17 | 22 | 0.165 |
 | ModerationBERT | 4 | 5 | 0.045 | 16 | 22 | 0.156 |
 | Horizon Small | 7 | 13 | 0.075 | 11 | 24 | 0.109 |

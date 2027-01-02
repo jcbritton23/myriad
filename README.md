@@ -19,7 +19,7 @@ We selected 13 comparison models with publicly available weights that we could r
 | Dataset | MYRIAD F1 | Qwen3Guard F1 | Highest F1 among the other 12 |
 |---|---:|---:|---|
 | CRADLE-Dialogue | 0.849 | 0.804 | 0.670 (Horizon Base) |
-| RiskGov | 0.551 | 0.402 | 0.311 (EnGuard 8M) |
+| RiskGov | 0.551 | 0.402 | 0.312 (EnGuard 8M) |
 | MindGuard 1 | 0.524 | 0.312 | 0.179 (Vibhor v2) |
 | Arnaiz | 0.764 | 0.773 | 0.765 (Horizon Base) |
 | SSH | 0.464 | 0.367 | 0.438 (Vibhor v2) |
@@ -30,7 +30,7 @@ On Sword Health’s MindGuard test set, MYRIAD detected 11 of 20 self-harm messa
 
 C-SSRS Reddit was a separate development benchmark. It gives each person one label based on Reddit posts that may span months, and there is no conversation to read. Qwen3Guard scored .736 F1 and MYRIAD scored .657. Several of the smaller classifiers also scored higher than MYRIAD, with EnGuard 32M the highest at .754. Most people in this set are positive, so flagging everyone would score .739. Qwen3Guard caught more people (256 of 292, compared with 173) and raised more false flags (148 of 206, compared with 62).
 
-We also ran MYRIAD on 92 English-language chats from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) (593 user messages) that we had not used to choose the cutoffs. A keyword screen excluded chats containing selected suicide and self-harm terms. MYRIAD flagged none of the 92. On RiskGov, which has independent labels, it flagged 406 of 6,887 safe messages (5.9%).
+We wanted to determine whether MYRIAD is usable across a variety of text unrelated to self-harm, so we ran it on 1,000 randomly chosen English conversations from the public release of [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), 2,062 user messages in all. It flagged one of them, and the result was the same at all three settings. With a sample this size, the true rate could be as high as about 5.6 in 1,000. Qwen3Guard, which is about nine times larger, flagged four everyday chats and caught 213 RiskGov disclosures. Three small classifiers were about as quiet as MYRIAD, but each caught 50 or fewer of the 634 RiskGov disclosures. All seven that caught more than MYRIAD flagged at least 28 of the 1,000 everyday chats. On RiskGov, which has independent labels, MYRIAD flagged 406 of 6,887 safe messages (5.9%).
 
 ## Limitations
 

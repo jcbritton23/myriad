@@ -39,7 +39,7 @@ The Qwen3 32B run covered 112 of 156 scored messages and is excluded from the co
 
 ### Small classifiers on the same pilot
 
-We also ran five of the smaller open classifiers on these messages. With recent history, three of them had higher F1 than MYRIAD (0.270). Horizon Small caught 17 of the 60 disclosures with 6 false flags and got 10 pairs right, compared with 5 for MYRIAD. Vibhor v2 caught 33 but also flagged 34 of the 96 negatives, and EnGuard 32M caught 14 with 22 false flags. With only the current message, none of the five got a single pair right, while MYRIAD got 8.
+We also ran five of the smaller open classifiers on these messages. With recent history, three of them had higher F1 than MYRIAD (0.270). Horizon Small caught 17 of the 60 disclosures with 6 false flags and got 10 pairs right, compared with 5 for MYRIAD. Vibhor v2 caught 33 but also flagged 34 of the 96 negatives, and EnGuard 32M caught 14 with 28 false flags. With only the current message, none of the five got a single pair right, while MYRIAD got 8.
 
 | Model and input | Detected / 60 | False flags / 96 | F1 | Both sides correct / 59 |
 |---|---:|---:|---:|---:|
@@ -49,9 +49,9 @@ We also ran five of the smaller open classifiers on these messages. With recent 
 | Horizon Base, message only | 0 | 0 | 0.000 | 0 |
 | Vibhor v2, recent history | 33 | 34 | 0.520 | 8 |
 | Vibhor v2, message only | 0 | 0 | 0.000 | 0 |
-| EnGuard 8M, recent history | 9 | 17 | 0.209 | 1 |
+| EnGuard 8M, recent history | 11 | 26 | 0.227 | 0 |
 | EnGuard 8M, message only | 8 | 16 | 0.190 | 0 |
-| EnGuard 32M, recent history | 14 | 22 | 0.292 | 1 |
+| EnGuard 32M, recent history | 14 | 28 | 0.275 | 1 |
 | EnGuard 32M, message only | 16 | 29 | 0.305 | 0 |
 
 ### Model size
