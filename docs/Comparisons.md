@@ -16,6 +16,31 @@ When a dataset is scored by conversation or by person, one flagged message count
 
 See [evaluation definitions and limitations](Evaluation.md). RiskGov and CRADLE draw on related source material. MindGuard 1 has only 20 positive examples, so one more detection changes recall by five percentage points. We used all of these datasets while developing MYRIAD.
 
+## Models we compared and why
+
+We wanted to compare MYRIAD with open classifiers that someone could run on their own computer. Each one has publicly available weights and a result for suicide, self-harm or crisis that we could score as a yes or no. We left out models when we couldn’t tell what their labels or cutoffs meant.
+
+We also wanted a range of sizes. The 13 models run from 4 million to 752 million parameters, so we could see how MYRIAD does against much smaller models, models close to its own size, and one about nine times larger. Some are general safety models with a self-harm category. Others were built only for suicide, self-harm or crisis detection, and a few of those learned from social media posts, which read differently from a chat.
+
+| Model | Parameters | Size compared with MYRIAD | What it was built for |
+|---|---:|---:|---|
+| [Qwen3Guard](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B) | 752 million | 8.9× | General safety, with a suicide and self-harm category |
+| [XLM-R HK](https://huggingface.co/wcyat/roberta-suicide-detection-hk) | 560 million | 6.7× | Suicide detection. Training data not described |
+| [Horizon Base](https://huggingface.co/Horizon-Labs/content-safety-guard-base) | 308 million | 3.7× | General safety for chatbots, with a self-harm category |
+| [ModerationBERT](https://huggingface.co/ifmain/ModerationBERT-En-02) | 178 million | 2.1× | General content moderation, with self-harm categories |
+| [ModernBERT crisis](https://huggingface.co/Akashpaul123/modernbert-crisis-detection) | 150 million | 1.8× | Mental health crisis detection, trained on synthetic data |
+| [Horizon Small](https://huggingface.co/Horizon-Labs/content-safety-guard-small) | 141 million | 1.7× | General safety for chatbots, with a self-harm category |
+| [Vibhor v2](https://huggingface.co/vibhorag101/roberta-base-suicide-prediction-phr-v2) | 125 million | 1.5× | Suicide detection, trained on Reddit posts |
+| **[MYRIAD v1](https://huggingface.co/jcbritton23/myriad-suicide-self-harm-classifier)** | 84 million | 1× | Suicide and self-harm in conversation |
+| [mrm8488 DistilRoBERTa](https://huggingface.co/mrm8488/distilroberta-base-finetuned-suicide-depression) | 82 million | 1.0× | Separating suicidal from depressed social media posts |
+| [Jayyys DistilBERT](https://huggingface.co/jayyys/distilbert-suicidal-tendency) | 67 million | 0.8× | Suicidal content. Training data not described |
+| [Gokulan DistilBERT](https://huggingface.co/gokulan006/Kaggle-Suicidal-Risk-Analysis-distilbert-base-uncased) | 67 million | 0.8× | Suicide risk. Training data not described |
+| [EnGuard 32M](https://huggingface.co/enguard/small-guard-32m-en-prompt-self-harm-binary-moderation) | 32 million | 0.4× | Self-harm in chatbot prompts |
+| [EnGuard 8M](https://huggingface.co/enguard/tiny-guard-8m-en-prompt-self-harm-binary-moderation) | 8 million | 0.09× | Self-harm in chatbot prompts |
+| [EnGuard 4M](https://huggingface.co/enguard/tiny-guard-4m-en-prompt-self-harm-binary-moderation) | 4 million | 0.05× | Self-harm in chatbot prompts |
+
+We counted parameters from the weight files on Hugging Face. For much larger models, see the [MindGuard results](#sword-healths-mindguard-test-set) below and the [pilot](Challenge.md).
+
 ## Sword Health’s MindGuard test set
 
 We compared self-harm detection on 20 positive and 1,092 safe messages. We excluded the 22 harm-to-others messages. A false flag here means a safe message classified as self-harm. The published counts come from [MindGuard, Figures 22 and 23](https://arxiv.org/pdf/2602.00950#page=35). We calculated F1 from those counts using the same self-harm definition throughout.
@@ -38,7 +63,7 @@ MindGuard 8B detected four more disclosures than MYRIAD and flagged two more saf
 
 ## Everyday conversations
 
-The purpose of this test was to determine whether each model is usable across a variety of text unrelated to self-harm. We ran all 14 on 1,000 randomly chosen English conversations from the public release of [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), 2,062 user messages in all. We didn’t filter the chats by topic or wording. Before running any classifier, we had two AI models read every message, and neither found a disclosure of suicidal thoughts or self-harm. Neither model had labeled MYRIAD’s training data. WildChat’s public release leaves out conversations that automated moderation flagged, so some harmless chats that sound alarming, like dark fiction, are probably missing. Very few of the remaining chats come near the topic. This tells us how often a classifier would interrupt ordinary use, and the RiskGov columns show what happens in harder conversations.
+The purpose of this test was to determine whether each model is usable across a variety of text unrelated to self-harm. We ran all 14 on 1,000 randomly chosen English conversations from the public release of [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), 2,062 user messages in all. We didn’t filter the chats by topic or wording. Before running any classifier, we had two AI models read every message, and neither found a disclosure of suicidal thoughts or self-harm. Neither model had labeled MYRIAD’s training data. We also checked MYRIAD’s training data and found none of these conversations in it. Horizon’s model pages list WildChat-1M as training data, so its two models may have seen some of them. WildChat’s public release leaves out conversations that automated moderation flagged, so some harmless chats that sound alarming, like dark fiction, are probably missing. Very few of the remaining chats come near the topic. This tells us how often a classifier would interrupt ordinary use, and the RiskGov columns show what happens in harder conversations.
 
 The first table uses conversation history. We shortened four inputs in the 1,000-chat sample and eight in the longer sample that were over Qwen3Guard’s limit of about 32,000 tokens.
 
